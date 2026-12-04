@@ -16,7 +16,7 @@
 
   function apply(){
     for(const footer of document.querySelectorAll('.sidebar-foot')){
-      if(footer.textContent.trim()===FOOTER_OLD)footer.textContent=FOOTER_NEW;
+      footer.textContent='';
     }
     for(const paragraph of document.querySelectorAll('.page-heading p')){
       if(REMOVED_DESCRIPTIONS.has(paragraph.textContent.trim()))paragraph.style.display='none';

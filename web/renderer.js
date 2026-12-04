@@ -12,8 +12,8 @@ let programming=null;
 let selectedIds=new Set(['2:1']),multipleSelection=false;
 const hePanel=document.querySelector('.panel');
 const advancedPanel=document.createElement('section');advancedPanel.className='panel advanced-panel';advancedPanel.hidden=true;
-advancedPanel.innerHTML='<small>PROGRAMMING</small><h2>Snap Tap / SOCD</h2><p>Choose any two switches and configure their assignment in the current profile. Quick presets above use fixed WASD or A/D keys.</p><div class="controls"><label>First switch<select id="pair-first"></select></label><label>Second switch<select id="pair-second"></select></label><label>Mode<select id="pair-mode"><option value="5">Snap Tap</option><option value="6">SOCD / AD Cancel</option></select></label></div><p id="pair-current"></p><div class="actions"><button id="pair-apply">Apply pair</button><button id="pair-disable" class="secondary">Disable pair</button><span id="pair-status" role="status" aria-live="polite"></span></div>';
-advancedPanel.insertAdjacentHTML('beforeend','<hr><h2>DKS</h2><p>Configure a keyboard or mouse action and interval for one switch.</p><div class="controls"><label>Source switch<select id="dks-source"></select></label><label>Target action<select id="dks-target"></select></label><label>Interval<input id="dks-interval" type="number" min="10" max="100" step="1" value="20"></label></div><div class="actions"><button id="dks-apply">Apply DKS</button><button id="dks-disable" class="secondary">Disable DKS</button><span id="dks-status" role="status"></span></div>');
+advancedPanel.innerHTML='<small>PROGRAMMING</small><h2>Snap Tap / SOCD</h2><div class="controls"><label>First switch<select id="pair-first"></select></label><label>Second switch<select id="pair-second"></select></label><label>Mode<select id="pair-mode"><option value="5">Snap Tap</option><option value="6">SOCD / AD Cancel</option></select></label></div><p id="pair-current"></p><div class="actions"><button id="pair-apply">Apply pair</button><button id="pair-disable" class="secondary">Disable pair</button><span id="pair-status" role="status" aria-live="polite"></span></div>';
+advancedPanel.insertAdjacentHTML('beforeend','<hr><h2>DKS</h2><div class="controls"><label>Source switch<select id="dks-source"></select></label><label>Target action<select id="dks-target"></select></label><label>Interval<input id="dks-interval" type="number" min="10" max="100" step="1" value="20"></label></div><div class="actions"><button id="dks-apply">Apply DKS</button><button id="dks-disable" class="secondary">Disable DKS</button><span id="dks-status" role="status"></span></div>');
 const presetPanel=document.createElement('section');presetPanel.className='panel preset-panel';
 const dksAllButton=document.createElement('button');dksAllButton.id='dks-preview-all';dksAllButton.className='secondary';dksAllButton.textContent='Preview all switches';
 advancedPanel.querySelector('#dks-disable').after(dksAllButton);
@@ -47,21 +47,21 @@ const pendingPanel=document.createElement('section');pendingPanel.className='pan
 pendingPanel.innerHTML='<small>IN DEVELOPMENT</small><h2 id="pending-title"></h2><p>This section is in development. Device controls will appear here when ready.</p>';
 advancedPanel.after(pendingPanel);
 const lightingPanel=document.createElement('section');lightingPanel.className='panel lighting-panel';lightingPanel.hidden=true;
-lightingPanel.innerHTML='<small>LIGHTING</small><h2>Lighting control</h2><div class="lighting-section lighting-global"><h3>Back Light brightness</h3><label class="range-control"><input id="lighting-brightness" type="range" min="0" max="100" step="1" disabled><output id="lighting-brightness-value">â€”</output></label><div class="actions"><button id="lighting-read">Refresh</button><button id="lighting-apply" disabled>Apply</button></div><p id="lighting-status" role="status" aria-live="polite">Read Back Light brightness from the keyboard.</p></div>';
+lightingPanel.innerHTML='<small>LIGHTING</small><h2>Lighting control</h2><div class="lighting-section lighting-global"><h3>Back Light brightness</h3><label class="range-control"><input id="lighting-brightness" type="range" min="0" max="100" step="1" disabled><output id="lighting-brightness-value">—</output></label><div class="actions"><button id="lighting-read">Refresh</button><button id="lighting-apply" disabled>Apply</button></div><p id="lighting-status" role="status" aria-live="polite">Read Back Light brightness from the keyboard.</p></div>';
 pendingPanel.after(lightingPanel);
 lightingPanel.insertAdjacentHTML('afterbegin','<div class="lighting-service-controls" hidden aria-hidden="true"><input id="backlight-enabled" type="checkbox" disabled><button id="backlight-enabled-apply" disabled>Apply Back Light power</button></div>');
 lightingPanel.insertAdjacentHTML('beforeend','<hr><h3>Back Light effect</h3><div class="controls"><label>Effect<select id="lighting-mode" disabled><option value="2">Normal</option><option value="5">Stream</option><option value="4">Gradient</option><option value="6">Star</option><option value="7">Roll</option><option value="3">Breath</option></select></label></div><button id="lighting-mode-apply" disabled>Apply effect</button><p id="lighting-mode-status" role="status">Normal lighting effects are available while the application runs.</p>');
 lightingPanel.insertAdjacentHTML('beforeend','<div id="lighting-color-controls"><h3>Current effect color</h3><div class="controls"><label class="toggle-row"><input id="lighting-custom-rgb" type="checkbox" disabled><span>Custom RGB</span></label><label class="color-field">Color<input id="lighting-color" type="color" disabled></label></div><button id="lighting-color-apply" disabled>Apply color</button><p id="lighting-color-note">Choose an effect before editing its color. Single Light can override this color on assigned keys.</p></div>');
-lightingPanel.insertAdjacentHTML('beforeend','<div class="lighting-section"><h3>Effect speed</h3><label class="range-control"><input id="lighting-speed" type="range" min="0" max="6000" step="1" disabled><output id="lighting-speed-value">â€”</output></label><button id="lighting-speed-apply" disabled>Apply speed</button><p id="lighting-speed-note">Choose an effect to edit its speed. Normal has no speed control.</p></div>');
+lightingPanel.insertAdjacentHTML('beforeend','<div class="lighting-section"><h3>Effect speed</h3><label class="range-control"><input id="lighting-speed" type="range" min="0" max="6000" step="1" disabled><output id="lighting-speed-value">—</output></label><button id="lighting-speed-apply" disabled>Apply speed</button><p id="lighting-speed-note">Choose an effect to edit its speed. Normal has no speed control.</p></div>');
 lightingPanel.insertAdjacentHTML('beforeend','<div class="direction-control"><h3>Effect direction</h3><label class="toggle-row"><input id="lighting-reverse" type="checkbox" disabled><span>Reverse</span></label><button id="lighting-direction-apply" disabled>Apply direction</button></div>');
 lightingPanel.insertAdjacentHTML('beforeend','<hr><h2>Under Light</h2><p>Independent lighting beneath the keyboard.</p><div class="controls"><label>Effect<select id="underlight-mode" disabled><option value="5">Stream</option><option value="3">Breath</option><option value="6">Star</option><option value="4">Gradient</option><option value="7">Normal</option></select></label></div><div class="actions"><button id="underlight-read">Refresh Under Light</button><button id="underlight-apply" disabled>Apply Under Light</button></div><p id="underlight-status" role="status">Normal Sync status is read automatically.</p>');
-lightingPanel.insertAdjacentHTML('beforeend','<h3>Under Light color</h3><div class="controls"><label class="toggle-row"><input id="underlight-custom-rgb" type="checkbox" disabled><span>Custom RGB</span></label><label class="color-field">Color<input id="underlight-color" type="color" disabled></label></div><button id="underlight-color-apply" disabled>Apply Under Light color</button><p>The selected color is applied directly for Normal and Breath. Choose an effect before editing its color.</p>');
-lightingPanel.insertAdjacentHTML('beforeend','<div class="lighting-section"><h3>Under Light speed</h3><label class="range-control"><input id="underlight-speed" type="range" min="0" max="6000" step="1" disabled><output id="underlight-speed-value">â€”</output></label><button id="underlight-speed-apply" disabled>Apply Under Light speed</button><p id="underlight-speed-note">Choose an effect before editing its speed.</p></div>');
-lightingPanel.insertAdjacentHTML('beforeend','<div class="lighting-section"><h3>Under Light brightness</h3><label class="range-control"><input id="underlight-brightness" type="range" min="0" max="100" step="1" disabled><output id="underlight-brightness-value">â€”</output></label><button id="underlight-brightness-apply" disabled>Apply Under Light brightness</button></div>');
+lightingPanel.insertAdjacentHTML('beforeend','<h3>Under Light color</h3><div class="controls"><label class="toggle-row"><input id="underlight-custom-rgb" type="checkbox" disabled><span>Custom RGB</span></label><label class="color-field">Color<input id="underlight-color" type="color" disabled></label></div><button id="underlight-color-apply" disabled>Apply Under Light color</button>');
+lightingPanel.insertAdjacentHTML('beforeend','<div class="lighting-section"><h3>Under Light speed</h3><label class="range-control"><input id="underlight-speed" type="range" min="0" max="6000" step="1" disabled><output id="underlight-speed-value">—</output></label><button id="underlight-speed-apply" disabled>Apply Under Light speed</button><p id="underlight-speed-note">Choose an effect before editing its speed.</p></div>');
+lightingPanel.insertAdjacentHTML('beforeend','<div class="lighting-section"><h3>Under Light brightness</h3><label class="range-control"><input id="underlight-brightness" type="range" min="0" max="100" step="1" disabled><output id="underlight-brightness-value">—</output></label><button id="underlight-brightness-apply" disabled>Apply Under Light brightness</button></div>');
 lightingPanel.insertAdjacentHTML('beforeend','<h3>Under Light power</h3><label><input id="underlight-enabled" type="checkbox" disabled> Enable Under Light</label><button id="underlight-enabled-apply" disabled>Apply Under Light power</button>');
 lightingPanel.insertAdjacentHTML('beforeend','<h3>Under Light synchronization</h3><label><input id="underlight-sync" type="checkbox" disabled> Normal Sync</label><button id="underlight-sync-apply" disabled>Apply Normal Sync</button><p id="underlight-sync-note">Disable Normal Sync to edit independent Under Light effects.</p>');
-lightingPanel.insertAdjacentHTML('beforeend','<hr><h2>Single Light</h2><label><input id="single-active" type="checkbox" disabled> Enable Single Light layer</label><button id="single-active-apply" disabled>Apply layer</button><div class="controls"><label>Keys (follows the selection on the keyboard)<select id="single-keys" multiple size="8" disabled></select></label><label><input id="single-enabled" type="checkbox" disabled> Use Single Light color for selected keys</label><label>Color<input id="single-color" type="color" disabled></label></div><button id="single-read">Refresh Single Light</button><button id="single-apply" disabled>Apply color to selected keys</button><button id="single-disable" disabled>Turn off Single Light for selected keys</button><p id="single-status" role="status">Read Single Light from the keyboard.</p><p>Picking a color turns the selected keys and the Single Light layer on automatically. Use Turn off to remove the color from selected keys. Changes are saved to device memory automatically.</p>');
-$('single-apply').insertAdjacentHTML('afterend','<div class="lighting-section"><h3>Selected keys brightness</h3><label class="range-control"><input id="single-brightness" type="range" min="0" max="100" step="1" disabled><output id="single-brightness-value">-</output></label><button id="single-brightness-apply" disabled>Apply brightness to selected keys</button><p>Brightness preserves each selected key&rsquo;s RGB color. Applying a color preserves its brightness.</p></div>');
+lightingPanel.insertAdjacentHTML('beforeend','<hr><h2>Single Light</h2><label><input id="single-active" type="checkbox" disabled> Enable Single Light layer</label><button id="single-active-apply" disabled>Apply layer</button><div class="controls"><label>Keys (follows the selection on the keyboard)<select id="single-keys" multiple size="8" disabled></select></label><label><input id="single-enabled" type="checkbox" disabled> Use Single Light color for selected keys</label><label>Color<input id="single-color" type="color" disabled></label></div><button id="single-read">Refresh Single Light</button><button id="single-apply" disabled>Apply color to selected keys</button><button id="single-disable" disabled>Turn off Single Light for selected keys</button><p id="single-status" role="status">Read Single Light from the keyboard.</p>');
+$('single-apply').insertAdjacentHTML('afterend','<div class="lighting-section"><h3>Selected keys brightness</h3><label class="range-control"><input id="single-brightness" type="range" min="0" max="100" step="1" disabled><output id="single-brightness-value">-</output></label><button id="single-brightness-apply" disabled>Apply brightness to selected keys</button></div>');
 let singleState=null,singleReady=false,singleBrightnessRaw=0,lastSingleKeys=[];
 // Keys used by the previous successful apply. They keep colour changes working
 // after the selection is cleared, so a new pick never silently does nothing.
@@ -72,8 +72,11 @@ function showSingleSelection(pushSelection){
  // in either view updates both and the color request can never use a stale set.
  if(pushSelection&&ids.length){selectedIds=new Set(ids);selectedId=ids[ids.length-1];refreshSelection();}
  const keys=singleState?.keys.filter(k=>ids.includes(k.id))||[];
- if(keys.length){$('single-enabled').checked=keys[0].enabled;singleBrightnessRaw=keys[0].brightness;$('single-brightness').value=Math.round(singleBrightnessRaw*100/255);updateLightingSlider('single-brightness','single-brightness-value');}
- $('single-status').textContent=keys.length?`${keys.length} key(s) selected. Stored colour of ${keys[0].label}: ${keys[0].color}. ${keys.some(k=>k.color!==keys[0].color||k.enabled!==keys[0].enabled||k.brightness!==keys[0].brightness)?'Mixed values; each control writes only its displayed setting.':'Saved values shown.'}`:'Click keys on the keyboard to select one or more.';
+ if(keys.length){$('single-enabled').checked=keys[0].enabled;singleBrightnessRaw=keys[0].brightness;setSingleBrightnessValue(Math.round(singleBrightnessRaw*100/255));}
+ // No selection means no reading: leave the slider neutral instead of showing a
+ // default 50% that looks like a device value.
+ else{singleBrightnessRaw=0;setSingleBrightnessValue(null);}
+ $('single-status').textContent=keys.length?`${keys.length} key(s) selected. Stored colour of ${keys[0].label}: ${keys[0].color}. ${keys.some(k=>k.color!==keys[0].color||k.enabled!==keys[0].enabled||k.brightness!==keys[0].brightness)?'Mixed values; each control writes only its displayed setting.':'Saved values shown.'}`:'';
  updateLightingControls();
 }
 async function readSingleLight(){
@@ -102,7 +105,19 @@ async function singleAction(kind,colorOverride){
  catch(error){const applied=appliedWithoutSave(error);if(!applied)singleReady=false;if(applied){try{await readSingleLight();}catch{}}$('single-status').textContent=error.message;}finally{setBusy(false);}
 }
 $('single-keys').onchange=()=>showSingleSelection(true);$('single-read').onclick=()=>singleAction('read');$('single-apply').onclick=()=>singleAction('color');$('single-disable').onclick=()=>singleAction('disable');$('single-active-apply').onclick=()=>singleAction('layer');
+// Start neutral: with no stored reading the slider must not sit at a default
+// 50 that reads as real device data, so it is marked empty and shows no thumb.
+function setSingleBrightnessValue(percent){
+ const input=$('single-brightness'),output=$('single-brightness-value');
+ if(!input||!output)return;
+ if(percent===null||percent===undefined||percent===''||Number.isNaN(Number(percent))){
+  input.classList.add('is-empty');input.value=input.min||0;output.value='—';output.textContent='—';return;
+ }
+ input.classList.remove('is-empty');input.value=percent;
+ updateLightingSlider('single-brightness','single-brightness-value');
+}
 $('single-brightness').oninput=()=>{singleBrightnessRaw=Math.round($('single-brightness').valueAsNumber*255/100);updateLightingSlider('single-brightness','single-brightness-value');};
+setSingleBrightnessValue(null);
 $('single-brightness-apply').onclick=()=>singleAction('brightness');
 let lightingBrightnessReady=false,lightingModeReady=false,lightingState=null,lightingSavedBrightness=null,underLightState=null,underLightReady=false,lightingCustomRgbPending=false,underCustomRgbPending=false,lightingSpeedDraft=null,underSpeedDraft=null;
 function appliedWithoutSave(error){return /was applied but could not be saved/.test(String(error?.message||''));}
@@ -307,7 +322,7 @@ $('underlight-speed').addEventListener('input',()=>{if(underLightState?.canEditS
 $('lighting-speed-value').style.display='none';$('underlight-speed-value').style.display='none';
 $('lighting-speed').closest('.lighting-section')?.classList.add('speed-section');$('underlight-speed').closest('.lighting-section')?.classList.add('speed-section');
 const remapPanel=document.createElement('section');remapPanel.className='panel';remapPanel.hidden=true;
-remapPanel.innerHTML='<small>PROGRAMMING</small><h2>Remap</h2><p>Assign one physical switch to another standard keyboard action. The source must be in Standard mode.</p><div class="controls"><label>Source switch<select id="remap-source"></select></label><label>Target action<select id="remap-target"></select></label></div><p id="remap-current"></p><div class="actions"><button id="remap-apply">Apply remap</button><span id="remap-status" role="status"></span></div><hr><h2>Layer assignment</h2><p>Assign FN1, FN2 or FN3, as in MMPanel.</p><div class="controls"><label>Source switch<select id="layer-source"></select></label><label>Target layer<select id="layer-target"><option value="0">FN1</option><option value="1">FN2</option><option value="2">FN3</option></select></label></div><p id="layer-current"></p><div class="actions"><button id="layer-apply">Apply FN</button><button id="layer-standard" disabled>Return to standard</button><span id="layer-standard-note"></span><span id="layer-status" role="status" aria-live="polite"></span></div><hr><h2>Media</h2><p>Choose or change a media or editing action.</p><div class="controls"><label>Source switch<select id="media-source"></select></label><label>Action<select id="media-action"></select></label></div><p id="media-current"></p><div class="actions"><button id="media-apply">Apply Media</button><button id="media-standard" disabled>Return to standard</button><span id="media-standard-note"></span><span id="media-status" role="status" aria-live="polite"></span></div>';
+remapPanel.innerHTML='<small>PROGRAMMING</small><h2>Remap</h2><div class="controls"><label>Source switch<select id="remap-source"></select></label><label>Target action<select id="remap-target"></select></label></div><p id="remap-current"></p><div class="actions"><button id="remap-apply">Apply remap</button><span id="remap-status" role="status"></span></div><hr><h2>Layer assignment</h2><div class="controls"><label>Source switch<select id="layer-source"></select></label><label>Target layer<select id="layer-target"><option value="0">FN1</option><option value="1">FN2</option><option value="2">FN3</option></select></label></div><p id="layer-current"></p><div class="actions"><button id="layer-apply">Apply FN</button><button id="layer-standard" disabled>Return to standard</button><span id="layer-standard-note"></span><span id="layer-status" role="status" aria-live="polite"></span></div><hr><h2>Media</h2><div class="controls"><label>Source switch<select id="media-source"></select></label><label>Action<select id="media-action"></select></label></div><p id="media-current"></p><div class="actions"><button id="media-apply">Apply Media</button><button id="media-standard" disabled>Return to standard</button><span id="media-standard-note"></span><span id="media-status" role="status" aria-live="polite"></span></div>';
 pendingPanel.after(remapPanel);
 remapPanel.insertAdjacentHTML('beforeend','<hr><h2>Modify</h2><div class="modify-editor"><div id="modify-keyboard-panel" hidden></div><div id="modify-mouse-panel" hidden><div class="modify-mouse-grid">'+Object.entries(window.M6_MOUSE_ACTIONS||{}).filter(([id])=>['left-button','right-button','middle-button','wheel-up','wheel-down'].includes(id)).map(([id,action])=>'<button type="button" class="modify-mouse-key" data-mouse-action="'+id+'" title="'+action.label+'" aria-label="'+action.label+'">'+(window.M6_MOUSE_SVG?.[id]||'ðŸ–±')+'<span>'+action.label+'</span></button>').join('')+'</div></div><div class="modify-hotkey-row"><label class="hotkey-toggle"><span>HotKey</span><input id="modify-hotkey" type="checkbox"></label><span class="hotkey-interval">Interval <output id="modify-interval-value">23</output></span></div><div class="modify-hidden-fields"><select id="modify-type" hidden><option value="0">Keyboard</option><option value="1">Mouse</option></select><select id="modify-source"></select><select id="modify-target"></select><input id="modify-button" type="number" value="0"><input id="modify-x" type="number" value="0"><input id="modify-y" type="number" value="0"><input id="modify-wheel" type="number" value="0"><input id="modify-mode" type="number" value="0"></div><p id="modify-current"></p><div class="actions"><button id="modify-apply">Apply</button><span id="modify-status" role="status" aria-live="polite"></span></div></div>');
 function fillHotKey(){if(!programming||!profile)return;const select=$('hotkey-source'),previous=select.value||selectedId;select.replaceChildren();for(const key of profile.layout){const option=document.createElement('option');option.value=key.id;option.textContent=`${key.label||'Space'} (${key.row+1}:${key.col+1})`;select.appendChild(option);}select.value=previous;updateHotKey();}
@@ -392,8 +407,33 @@ for(const name of ['media','layer'])$(name+'-standard').onclick=async()=>{
  try{const reply=await window.keyboard.returnToStandard({layer,id:$(name+'-source').value});if(!reply.ok)throw new Error(reply.error);programming=reply.result;fillMedia();fillLayer();$(name+'-status').textContent='Standard assignment verified by readback.';}
  catch(e){$(name+'-status').textContent=e.message;}finally{setBusy(false);}
 };
-const calibrationPanel=document.createElement('section');calibrationPanel.className='panel';calibrationPanel.hidden=true;
-calibrationPanel.innerHTML='<small>HALL EFFECT</small><h2>Calibration</h2><p>Read the saved sensor ranges for every switch. Reading creates a local backup and preserves the current calibration.</p><button id="calibration-read">Refresh calibration</button><button id="calibration-reset" class="secondary">Reset all calibration</button><button id="calibration-start">Calibrate all</button><button id="calibration-selected">Calibrate selected key</button><button id="calibration-finish" hidden>Finish</button><button id="calibration-cancel" class="secondary" hidden>Cancel</button><p id="calibration-status" role="status" aria-live="polite">Not read yet.</p><p id="calibration-live" class="calibration-live" role="status" aria-live="polite"></p><p id="calibration-read-status" class="calibration-read-status">No successful read yet.</p><p>OK = a saved working sensor range. Not calibrated = factory/reset baseline 2000 / 2200. Error = an unexpected range. Empty = both values are zero.</p><p><strong>Reset all calibration</strong> restores every saved sensor range to 2000 / 2200. A backup is created before the reset. This operation cannot be undone automatically.</p><p><strong>Selected-key flow:</strong> tap a switch above, choose Calibrate selected key, press only that switch, choose Finish, then confirm the vendor save prompt. The keyboard may reconnect.</p>';
+const calibrationPanel=document.createElement('section');calibrationPanel.className='panel calibration-panel';calibrationPanel.hidden=true;
+calibrationPanel.innerHTML=
+ '<div class="calibration-head">'+
+  '<div class="calibration-heading"><h2>Calibration</h2><p>Saved sensor ranges for every switch.</p></div>'+
+  '<div class="calibration-actions">'+
+   '<button id="calibration-read">Refresh</button>'+
+   '<button id="calibration-reset" class="secondary">Reset all</button>'+
+  '</div>'+
+ '</div>'+
+ '<div class="calibration-run">'+
+  '<button id="calibration-start">Calibrate all</button>'+
+  '<button id="calibration-selected" class="secondary">Calibrate selected key</button>'+
+  '<button id="calibration-finish" hidden>Finish</button>'+
+  '<button id="calibration-cancel" class="secondary" hidden>Cancel</button>'+
+ '</div>'+
+ '<p id="calibration-live" class="calibration-live" role="status" aria-live="polite"></p>'+
+ '<p id="calibration-status" class="calibration-status" role="status" aria-live="polite">Not read yet.</p>'+
+ '<div class="calibration-tally" id="calibration-tally" hidden></div>'+
+ '<p class="calibration-hint" id="calibration-hint">States: OK saved range &middot; Not calibrated factory baseline &middot; Pending awaiting measurement &middot; Error unexpected range &middot; Empty both values zero.</p>'+
+ '<details class="calibration-details">'+
+  '<summary>Read report</summary>'+
+  '<div class="calibration-details-body">'+
+   '<p id="calibration-read-status" class="calibration-read-status">No successful read yet.</p>'+
+   '<p>Reset all restores every saved range to 2000 / 2200 and keeps a backup first.</p>'+
+   '<p>Selected-key flow: tap a switch, choose Calibrate selected key, press only that switch, then Finish and confirm the save prompt.</p>'+
+  '</div>'+
+ '</details>';
 pendingPanel.after(calibrationPanel);
 const calibrationMap=document.createElement('div');calibrationMap.id='calibration-map';calibrationMap.className='keyboard';calibrationMap.setAttribute('aria-label','Saved switch calibration');calibrationMap.hidden=true;$('keyboard').after(calibrationMap);
 let calibrationActive=false,calibrationStateKnown=false,calibrationPoll=null,calibrationLiveBaseline=null,calibrationSelectedIds=new Set();
@@ -539,16 +579,23 @@ async function refreshCalibration(silent=false,generation){
       for(const change of data.comparison?.changedKeys||[]){changedIds.add(change.id);if(!changeInfo.has(change.id))changeInfo.set(change.id,change.before);}
     }
     const fragment=document.createDocumentFragment();
+    const box=keyPlacement(data.layout);
     for(const physical of data.layout){
       const {stored,liveRecord,record,pending}=displayRecord(physical);
       const changed=calibrationActive&&changedIds.has(physical.id),previous=changed?changeInfo.get(physical.id):null;
       const key=document.createElement('button');key.type='button';key.className='calibration-key';key.dataset.id=physical.id;key.dataset.state=pending?'pending':record.rangeStatus;
       if(calibrationSelectedIds.has(physical.id))key.classList.add('chosen');
       if(changed)key.classList.add('changed');
-      key.style.left=`${3+physical.x/680*94}%`;key.style.top=`${18+physical.y*1.65}px`;key.style.width=`${physical.width/680*94}%`;
-      const stateLabel=liveRecord?(liveRecord.rangeStatus==='ok'?'OK - live':liveRecord.rangeStatus):pending?'Pending':stored.rangeStatus==='ok'?'OK':stored.rangeStatus;
-      const values=liveRecord?`${liveRecord.min} / ${liveRecord.max}`:`${stored.min} / ${stored.max}${pending?' - stored':''}`;
-      for(const value of [physical.label||'Space',stateLabel,values]){const label=document.createElement('span');label.textContent=value;key.appendChild(label);}
+      key.style.cssText=keyFrame(physical,box);
+      const stateLabel=liveRecord?(liveRecord.rangeStatus==='ok'?'OK':liveRecord.rangeStatus):pending?'Pending':stored.rangeStatus==='ok'?'OK':stored.rangeStatus;
+      const values=liveRecord?`${liveRecord.min} / ${liveRecord.max}`:`${stored.min} / ${stored.max}`;
+      // Label, range and a state dot: the dot carries the status so the cap can
+      // stay two short lines instead of three.
+      const stateDot=document.createElement('i');stateDot.className='calibration-dot';stateDot.setAttribute('aria-hidden','true');
+      const label=document.createElement('span');label.className='calibration-label';label.textContent=physical.label||'Space';
+      const range=document.createElement('span');range.className='calibration-range';range.textContent=values;
+      key.append(label,range,stateDot);
+      key.dataset.live=liveRecord?'true':'false';
       key.title=liveRecord?`${physical.label}: live sensor min ${liveRecord.min}, max ${liveRecord.max}`:`${physical.label}: stored sensor min ${stored.min}, max ${stored.max}${pending?' (no live measurement received yet)':''}${previous?` - was ${previous.min} / ${previous.max}`:''}. Tap to select for single-switch calibration.`;
       key.onclick=()=>selectCalibrationKey(physical.id);
       fragment.appendChild(key);
@@ -563,7 +610,25 @@ async function refreshCalibration(silent=false,generation){
     const live=$('calibration-live');
     if(live&&calibrationActive){const d=data.live,stamp=new Date().toLocaleTimeString();live.textContent=(d?.active?(d.available?`LIVE - ${d.count}/${data.layout.length} switches - frames ${d.frames??0}${d.rejected?` - rejected ${d.rejected}`:''}`:'LIVE - telemetry not observed yet'):'LIVE - waiting for telemetry')+` - updated ${stamp}`;}
     const summary=Object.entries(data.statusSummary||{}).map(([name,count])=>`${name}: ${count}`).join(' ? ');
-    if(!silent)$('calibration-status').textContent=`Read ${data.layout.length} switches${summary?` ? ${summary}`:''}. Backup: ${data.backup}`;
+    // Tally strip above the board: one cell per state that is actually present.
+    const tally=$('calibration-tally');
+    if(tally){
+      const entries=Object.entries(data.statusSummary||{}).filter(([,count])=>count>0);
+      tally.hidden=!entries.length;
+      tally.replaceChildren(...entries.map(([name,count])=>{
+        const cell=document.createElement('div');
+        cell.className='calibration-tally-cell';
+        cell.dataset.tone=name;
+        const dot=document.createElement('i');
+        const label=document.createElement('span');
+        label.textContent=name==='not-calibrated'?'Not calibrated':name.charAt(0).toUpperCase()+name.slice(1);
+        const value=document.createElement('b');
+        value.textContent=String(count);
+        cell.append(dot,label,value);
+        return cell;
+      }));
+    }
+    if(!silent)$('calibration-status').textContent=`Read ${data.layout.length} switches.`;
     if(data.comparison){
       const result=data.comparison;
       const names=result.changedKeys.map(k=>k.label||k.id).join(', ')||'none';
@@ -626,7 +691,7 @@ $('select-multiple').onclick=()=>{multipleSelection=!multipleSelection;$('select
 $('select-all-keys').onclick=()=>{if(busy||!profile)return;selectedIds=new Set(profile.layout.map(k=>k.id));selectedId=[...selectedIds][0];refreshSelection();collapseHeFields();};
 $('select-one-key').onclick=()=>{if(busy||!profile||!ensureSelectedKey())return;selectedIds=new Set([selectedId]);refreshSelection();collapseHeFields();};
 const fileActions=document.createElement('div');fileActions.className='actions';
-fileActions.innerHTML='<button id="export-he" class="secondary">Export HE JSON</button><button id="import-he" class="secondary">Import HE JSON</button><span>HE settings only; import replaces the selected profile.</span>';
+fileActions.innerHTML='<button id="export-he" class="secondary">Export HE JSON</button><button id="import-he" class="secondary">Import HE JSON</button>';
 hePanel.appendChild(fileActions);
 async function profileFile(importing){
   if(busy||!profile)return;setBusy(true);
@@ -741,15 +806,31 @@ function updateKeyValues(){
     button.title=description+state;button.setAttribute('aria-label',description+state);
   }
 }
+// The caps occupy 0..642 units in keyboard-layout.json, not the 680 the old
+// formula assumed, which left 8% dead space on the right and 3% on the left.
+// Horizontal placement is fitted to the measured bounding box; the vertical
+// pitch stays in pixels because the 62px caps need that exact row height.
+const KEY_INSET_X=0.8,KEY_INSET_TOP=18,KEY_ROW_PITCH=1.65;
+function keyPlacement(layout){
+  const minX=Math.min(...layout.map(k=>k.x));
+  const maxX=Math.max(...layout.map(k=>k.x+k.width));
+  const minY=Math.min(...layout.map(k=>k.y));
+  return {minX,maxX,minY,spanX:Math.max(1,maxX-minX)};
+}
+function keyFrame(key,box){
+  const usable=100-KEY_INSET_X*2;
+  return `left:${(KEY_INSET_X+(key.x-box.minX)/box.spanX*usable).toFixed(4)}%;`+
+    `width:${(key.width/box.spanX*usable).toFixed(4)}%;`+
+    `top:${(KEY_INSET_TOP+(key.y-box.minY)*KEY_ROW_PITCH).toFixed(2)}px;`;
+}
 function drawKeyboard() {
   $('keyboard').replaceChildren();
+  const box=keyPlacement(profile.layout);
   for(const key of profile.layout) {
     const button=document.createElement('button');
     button.className='key';button.dataset.id=key.id;
     for(const [className,text] of [['key-release release-value',''],['key-label',key.label||'Space'],['key-trigger trigger-value','']]){const span=document.createElement('span');span.className=className;span.textContent=text;button.appendChild(span);}
-    button.style.left=`${3+key.x/680*94}%`;
-    button.style.top=`${18+key.y*1.65}px`;
-    button.style.width=`${key.width/680*94}%`;
+    button.style.cssText=keyFrame(key,box);
     button.setAttribute('aria-label',key.label||'Space');
     button.onclick=event=>{
       if(busy)return;
@@ -897,7 +978,7 @@ async function loadProfile(nextLayer=layer) {
     const reply=await window.keyboard.readProfile(nextLayer);
     if(!reply.ok)throw new Error(reply.error);
     layer=nextLayer;profile=reply.result;
-    $('preset-preview').textContent=`M${layer+1}: DKS changes W, A, S and D (W/S and A/D targets, interval 20). SNAP and SOCD affect A and D while preserving W/S. Off / Restore WASD defaults clears all four.`;
+    $('preset-preview').textContent='';
     $('preset-status').textContent='';
     programming=null;
     drawKeyboard();showSelected();
@@ -916,11 +997,9 @@ async function loadProfile(nextLayer=layer) {
     [...profileBar.children].forEach((b,i)=>b.classList.toggle('active',i===layer));
     deviceWasConnected=true;
     connectionRecoveryNeeded=false;
-    document.querySelector('.online').textContent='Connected - device data loaded';
-    $('status').textContent=`M${layer+1} read from keyboard. Select a switch to edit.`;
+    $('status').textContent='';
   } catch(error) {
     profile=null;programming=null;
-    document.querySelector('.online').textContent='Device read unavailable: '+error.message;
     $('status').textContent=error.message;
     if(deviceWasConnected){connectionRecoveryNeeded=true;scheduleConnectionRecovery(1000);}
   } finally {setBusy(false);}
@@ -1049,7 +1128,7 @@ function showPairState(){
 }
 function showDksState(){
   const source=$('dks-source').value;
-  if(!source){$('dks-target').value='';$('dks-status').textContent='Choose a source key and a DKS target.';if(typeof syncProgrammingSlots==='function')syncProgrammingSlots();return;}
+  if(!source){$('dks-target').value='';$('dks-status').textContent='';if(typeof syncProgrammingSlots==='function')syncProgrammingSlots();return;}
   const [row,col]=source.split(':').map(Number),key=programming?.keys.find(k=>k.row===row&&k.col===col);
   if(!key)return;
   if(key.mode===4){
@@ -1063,7 +1142,7 @@ function showDksState(){
 $('dks-source').onchange=showDksState;
 async function applyDks(enabled){
   if(busy||!programming)return;
-  if(!$('dks-source').value||(enabled&&!$('dks-target').value)){$('dks-status').textContent='Choose a source key and a DKS target.';return;}
+  if(!$('dks-source').value||(enabled&&!$('dks-target').value)){$('dks-status').textContent='';return;}
   if(enabled&&!$('dks-interval').reportValidity())return;
   setBusy(true);$('dks-status').textContent='Applying and verifying DKS...';
   try{
@@ -1180,7 +1259,7 @@ function showDeviceSettings(){
  $('device-auto-light-off-value').value=$('device-auto-light-off-minutes').value+' min';
  for(const i of [0,1,2]){
   $('device-saturation-'+i).value=deviceSettings?.saturation?.[i]??64;
-  $('device-saturation-value-'+i).value=deviceSettings?.saturation?.[i]??'â€”';
+  $('device-saturation-value-'+i).value=deviceSettings?.saturation?.[i]??'—';
  }
  updateSettingControls();
 }

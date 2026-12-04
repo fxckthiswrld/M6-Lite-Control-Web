@@ -60,14 +60,11 @@
     document.body.dataset.bootState='connect';
     addBrand();
     addTitle('Connect your keyboard');
-    addText('Plug in your M6 Lite+ over USB and choose it in the browser prompt. Changes are saved to the keyboard automatically.');
-    addText('Already paired? We are checking for it automatically.','boot-note');
     const status=document.createElement('p');status.className='boot-status';status.id='boot-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
     const button=document.createElement('button');button.type='button';button.className='boot-button';button.id='boot-connect';button.textContent='Connect keyboard';
-    const note=document.createElement('p');note.className='boot-note boot-note--small';note.textContent='Requires Google Chrome or Microsoft Edge. WebHID needs HTTPS or localhost.';
     const setStatus=(message,tone='')=>{status.textContent=message;status.dataset.tone=tone;};
     setStatus('Looking for a paired keyboard...','pending');
-    const checkTimer=setTimeout(()=>{if(!hidden&&!isConnected())setStatus('No paired keyboard found. Connect your keyboard to continue.');},3000);
+    const checkTimer=setTimeout(()=>{if(!hidden&&!isConnected())setStatus('');},3000);
     button.onclick=async()=>{
       if(button.disabled)return;
       clearTimeout(checkTimer);
@@ -88,7 +85,7 @@
         button.disabled=false;
       }
     };
-    card.append(status,button,note);
+    card.append(status,button);
     window.addEventListener('m6-device-status',event=>{if(event.detail?.phase==='connected'&&isConnected())hideBoot();});
   }
 

@@ -63,7 +63,7 @@ for(const [name,nodes] of Object.entries(programmingGroups)){
    if(node.tagName==='H2'){node.remove();continue;}
    node.hidden=false;
    if(node.id==='programming-reset'||node.querySelector?.('#programming-reset'))resetCard.append(node);
-   else if(node.tagName==='P'&&/Off disables the source switch/.test(node.textContent)){node.textContent='Enable or disable the source switch. The saved assignment is retained while disabled.';enableCard.append(node);}
+   else if(node.tagName==='P'&&/Off disables the source switch/.test(node.textContent)){node.remove();}
    else enableCard.append(node);
   }
   resetCard.insertAdjacentHTML('beforeend','<button id="programming-reset-all" class="secondary">Reset all keys to Standard</button><p id="programming-reset-all-status" role="status"></p>');
@@ -104,16 +104,13 @@ function syncProgrammingSlots(){
 function renderProgrammingSlots(){
  const dksCard=programmingCards['DKS'],snapCard=programmingCards['Snap Tap / SOCD'];
  if(dksCard&&!dksCard.querySelector('.programming-slot-grid')){
-  const intro=dksCard.querySelector('p');
-  if(intro){intro.textContent='Pick a source key and one DKS target. The target repeats at the selected interval while the source is held.';intro.classList.add('programming-group-note');dksCard.parentElement.insertBefore(intro,dksCard);}
   const controls=dksCard.querySelector('.controls');
   controls.insertAdjacentHTML('beforebegin','<div class="programming-slot-grid"><button type="button" class="programming-slot" data-dks-slot="source"><span>Key 1 · Source</span><b id="dks-source-box">Assign</b></button><button type="button" class="programming-slot" data-dks-slot="target"><span>Key 2 · Target</span><b id="dks-target-box">Assign</b></button></div><p class="programming-slot-hint" id="dks-slot-hint" role="status"></p><div class="programming-preset-row"><span>Preset bindings</span>'+['W','A','S','D'].map(label=>'<button type="button" data-dks-preset="'+label+'">'+label+'</button>').join('')+'</div>');
   for(const slot of dksCard.querySelectorAll('[data-dks-slot]'))slot.onclick=()=>setProgrammingSlot('dks-'+slot.dataset.dksSlot);
   for(const button of dksCard.querySelectorAll('[data-dks-preset]'))button.onclick=()=>{const key=profile?.layout.find(item=>(item.label||'').toUpperCase()===button.dataset.dksPreset);if(!key)return;$('dks-target').value=key.id;$('dks-target').dispatchEvent(new Event('change'));syncProgrammingSlots();};
  }
  if(snapCard&&!snapCard.querySelector('.programming-slot-grid')){
-  const controls=snapCard.querySelector('.controls'),intro=snapCard.querySelector('p');
-  if(intro){intro.classList.add('programming-group-note');snapCard.parentElement.insertBefore(intro,snapCard);}
+  const controls=snapCard.querySelector('.controls');
   controls.insertAdjacentHTML('beforebegin','<div class="programming-slot-grid"><button type="button" class="programming-slot" data-pair-slot="first"><span>Key 1</span><b id="pair-first-box">Assign</b></button><button type="button" class="programming-slot" data-pair-slot="second"><span>Key 2</span><b id="pair-second-box">Assign</b></button></div><p class="programming-slot-hint" id="pair-slot-hint" role="status"></p><div class="programming-mode-row"><button type="button" data-pair-mode="5">Snap Tap</button><button type="button" data-pair-mode="6">SOCD / AD Cancel</button></div>');
   $('pair-mode').closest('label').style.setProperty('display','none');
   $('pair-second').closest('label').style.setProperty('display','none');
@@ -135,7 +132,7 @@ if(mediaSelect){
 }
 const keyLibrary=document.createElement('section');keyLibrary.id='key-library';keyLibrary.innerHTML='<div class="key-library-head"><input id="key-search" type="search" placeholder="Search for a character" aria-label="Search for a character"></div><div id="key-library-categories"></div>';
 const remapLibraryLayout=document.createElement('div');remapLibraryLayout.id='remap-library-layout';
-const remapLibrarySide=document.createElement('aside');remapLibrarySide.className='remap-library-side';remapLibrarySide.innerHTML='<h3>Remap keys</h3><p>Changes made here affect this profile. Select a physical key above, then pick its target on the right.</p><div class="remap-pair-preview"><div class="remap-pair-key"><small>ORIGINAL</small><b id="remap-original-key">—</b></div><span class="remap-pair-arrow">→</span><div class="remap-pair-key"><small>REPLACEMENT</small><b id="key-library-selected">—</b></div></div><p id="key-library-status" role="status"></p>';
+const remapLibrarySide=document.createElement('aside');remapLibrarySide.className='remap-library-side';remapLibrarySide.innerHTML='<h3>Remap keys</h3><div class="remap-pair-preview"><div class="remap-pair-key"><small>ORIGINAL</small><b id="remap-original-key">—</b></div><span class="remap-pair-arrow">→</span><div class="remap-pair-key"><small>REPLACEMENT</small><b id="key-library-selected">—</b></div></div><p id="key-library-status" role="status"></p>';
 remapLibraryLayout.append(remapLibrarySide,keyLibrary);$('remap-current').before(remapLibraryLayout);
 function keyCategory(label){return label.length===1&&/[A-Z0-9`~!@#$%^&*()_+\-=\[\]{}\\|;:'",.<>/?]/i.test(label)?'Basic Characters':'Extended Characters';}
 function syncKeyLibrary(){const value=$('remap-target')?.value,sourceId=$('remap-source')?.value||selectedId,source=profile?.layout.find(key=>key.id===sourceId),sourceKey=programming?.keys.find(key=>`${key.row}:${key.col}`===sourceId),mouse=sourceKey?.modify?.type===1?mouseActionFor(sourceKey.modify):null,option=$('remap-target')?.selectedOptions?.[0],original=$('remap-original-key'),preview=$('key-library-selected');for(const button of keyLibrary.querySelectorAll('.key-library-button')){if(button.dataset.mouseAction)button.classList.toggle('selected',button.dataset.mouseAction===mouse);else button.classList.toggle('selected',button.dataset.target===value);}if(original)original.textContent=source?.label||'—';if(preview)preview.textContent=mouse?(window.M6_MOUSE_ACTIONS?.[mouse]?.label||'Mouse'):(option&&value?option.textContent:'—');}
@@ -359,7 +356,8 @@ function syncProgrammingSelection(){
  syncProgrammingSlots();
 }
 $('select-multiple').hidden=true;
-selectionBar.querySelector('p').textContent='Click keys to add or remove them from the selection. Drag across keys to select a group. Changes write automatically to the selected switches.';
+selectionBar.querySelector('p').textContent='';
+selectionBar.querySelector('p').hidden=true;
 for(const id of ['remap-source','remap-target','modify-source','modify-target','media-source','layer-source','dks-source','dks-target','hotkey-source','pair-first']){const label=$(id)?.closest('label');if(label){label.hidden=true;const controls=label.parentElement;if(controls&&![...controls.children].some(node=>!node.hidden))controls.hidden=true;}}
 $('key-enabled').closest('label')?.classList.add('toggle-row');
 // Drag paints the physical keys; single clicks retain the normal toggle behavior.
