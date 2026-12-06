@@ -633,7 +633,7 @@ async function refreshCalibration(silent=false,generation){
       const result=data.comparison;
       const names=result.changedKeys.map(k=>k.label||k.id).join(', ')||'none';
       const cancel=result.cancelVerified===true?' Cancel verified: saved calibration unchanged.':result.cancelVerified===false?' Cancel verification failed: saved calibration differs from the backup.':'';
-      if(!silent)$('calibration-status').textContent+=` Changed switches: ${names}. Unchanged: ${result.unchangedKeyCount}/${data.layout.length}. Other changed records: ${result.hiddenRecordChanges}.${cancel}`;
+      if(!silent){const report=$('calibration-read-status');if(report)report.textContent+=` Changed switches: ${names}. Unchanged: ${result.unchangedKeyCount}/${data.layout.length}. Other changed records: ${result.hiddenRecordChanges}.${cancel}`;}
       if(!silent&&result.selectedScope){
         const scope=result.selectedScope,scopeLabel=scope.ids?.length>1?`${scope.ids.length} selected ranges`:'the selected range';
         $('calibration-status').textContent+=scope.verified?` Calibration verified: only ${scopeLabel} changed; all other records are unchanged.`:!scope.otherRecordsUnchanged?' Calibration isolation failed: other calibration records changed. See the comparison report.':!scope.selectedChanged?` ${scopeLabel} did not change; a new calibration result is not verified.`:' Calibration is not yet verified.';
@@ -797,16 +797,19 @@ function updateProgrammingIndicators(){
  keyStateSummary.textContent=!programming?'Key enabled states unavailable.':disabled.length?'M'+(layer+1)+' - Disabled keys: '+disabled.join(', ')+'. Select a key in Remap - Off / Enable key to enable it.':'M'+(layer+1)+' - All keys enabled.';
 }
 function updateKeyValues(){
-  if(!profile)return;
-  for(const button of document.querySelectorAll('.key')){
-    const key=profile.keys.find(k=>`${k.row}:${k.col}`===button.dataset.id);if(!key)continue;
-    const values=displayTravel(key),mode=key.rtOn?'RT':'Mechanical';
-    button.querySelector('.key-release').textContent=values.release;button.querySelector('.key-trigger').textContent=values.trigger;
-    const description=`${button.querySelector('.key-label').textContent}, ${mode}, Trig ${values.trigger} mm, Release ${values.release} mm`;
-    const assignment=programming?.keys.find(k=>k.row+':'+k.col===button.dataset.id);
-    const state=assignment?(assignment.locked===1?', key disabled':', key enabled'):', key enabled state unavailable';
-    button.title=description+state;button.setAttribute('aria-label',description+state);
-  }
+ if(!profile)return;
+ // Travel tooltips only belong on Key Range, where the caps show those values.
+ const showTips=document.body.dataset.page==='range';
+ for(const button of document.querySelectorAll('.key')){
+  const key=profile.keys.find(k=>`${k.row}:${k.col}`===button.dataset.id);if(!key)continue;
+  const values=displayTravel(key),mode=key.rtOn?'RT':'Mechanical';
+  button.querySelector('.key-release').textContent=values.release;button.querySelector('.key-trigger').textContent=values.trigger;
+  const description=`${button.querySelector('.key-label').textContent}, ${mode}, Trig ${values.trigger} mm, Release ${values.release} mm`;
+  const assignment=programming?.keys.find(k=>k.row+':'+k.col===button.dataset.id);
+  const state=assignment?(assignment.locked===1?', key disabled':', key enabled'):', key enabled state unavailable';
+  if(showTips){button.title=description+state;button.setAttribute('aria-label',description+state);}
+  else{button.removeAttribute('title');button.removeAttribute('aria-label');}
+ }
 }
 // The caps occupy 0..642 units in keyboard-layout.json, not the 680 the old
 // formula assumed, which left 8% dead space on the right and 3% on the left.
@@ -1211,7 +1214,7 @@ async function applyPair(disable=false){
 }
 $('pair-apply').onclick=()=>applyPair();$('pair-disable').onclick=()=>applyPair(true);
 const settingsPanel=document.createElement('section');settingsPanel.className='panel';settingsPanel.id='settings-panel';settingsPanel.hidden=true;
-settingsPanel.innerHTML='<small>DEVICE SETTINGS</small><div class="performance-card"><div class="performance-heading"><h2 id="performance-name">Keyboard Mode</h2><label class="fps-switch"><span>FPS Enhance</span><input id="device-fps" type="checkbox" disabled></label></div><p>Switching modes reboots the keyboard.</p><div class="performance-modes" role="group" aria-label="Keyboard mode"><button type="button" data-performance-mode="0" aria-pressed="false">BeastMode</button><button type="button" data-performance-mode="1" aria-pressed="false">EyeMode</button><button type="button" data-performance-mode="2" aria-pressed="false">DevMode</button></div><div class="actions"><button id="device-mode-apply" disabled>Apply mode</button><button id="device-settings-read" class="secondary">Refresh</button></div></div><p>FPS Enhance is independent of the selected mode. It prioritizes scanning the two rows containing WASD; other rows use a lower scan rate.</p><p id="device-settings-status" role="status"></p>';
+settingsPanel.innerHTML='<div class="performance-card"><div class="performance-heading"><h2 id="performance-name">Keyboard Mode</h2><label class="fps-switch"><span>FPS Enhance</span><input id="device-fps" type="checkbox" disabled></label></div><p>Switching modes reboots the keyboard.</p><div class="performance-modes" role="group" aria-label="Keyboard mode"><button type="button" data-performance-mode="0" aria-pressed="false">BeastMode</button><button type="button" data-performance-mode="1" aria-pressed="false">EyeMode</button><button type="button" data-performance-mode="2" aria-pressed="false">DevMode</button></div><div class="actions"><button id="device-mode-apply" disabled>Apply mode</button><button id="device-settings-read" class="secondary">Refresh</button></div></div><p class="settings-footnote">FPS Enhance is independent of the selected mode. It prioritizes scanning the two rows containing WASD; other rows use a lower scan rate.</p><p id="device-settings-status" role="status"></p>';
 remapPanel.after(settingsPanel);let deviceSettings=null,performanceDraft=null;
 settingsPanel.insertAdjacentHTML('beforeend',`
  <div class="device-options-grid">

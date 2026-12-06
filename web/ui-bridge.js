@@ -293,6 +293,9 @@ function navigateUI(page){
  programmingLayout.hidden=page!=='programming';
  profileBar.hidden=!['range','programming'].includes(page);selectionBar.hidden=page!=='range';
  $('keyboard').hidden=['settings','calibration'].includes(page);keyStateSummary.hidden=page!=='programming';
+ // Key tooltips are page-specific: drop any left over from the previous page so
+ // Key Range/Home hints never follow the pointer onto Lighting or Programming.
+ if(page!=='range')for(const key of $('keyboard').querySelectorAll('.key')){key.removeAttribute('title');}
  const calibrationMap=$('calibration-map');if(calibrationMap)calibrationMap.hidden=page!=='calibration';
  document.querySelector('.key-legend').hidden=page!=='range';lightingStudio.hidden=page!=='lighting';
  programmingTabs.hidden=page!=='programming';
