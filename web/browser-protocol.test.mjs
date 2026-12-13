@@ -104,13 +104,15 @@ test('custom DKS writes the selected physical target into the DKS subrecord', ()
   assert.equal(command.readUInt16LE(17), 20);
 });
 
-test('keyboard programming writes use one-based target rows', () => {
+test('keyboard programming writes store the target cell itself', () => {
+  // The keyboard records the table cell as-is (proved on hardware): the first
+  // main-block row is 1, so a physical switch on that row stores row 2.
   const remap = encodeStandardRemap({ row: 2, col: 1, locked: 0 }, 0, 0, { row: 2, col: 3 });
-  assert.deepEqual([...remap.subarray(9, 12)], [0, 3, 3]);
+  assert.deepEqual([...remap.subarray(9, 12)], [0, 2, 3]);
   const full = encodeStandardRemap({ row: 2, col: 1, locked: 0 }, 0, 0, { row: 5, col: 20 });
-  assert.deepEqual([...full.subarray(10, 12)], [6, 20]);
+  assert.deepEqual([...full.subarray(10, 12)], [5, 20]);
   const modify = encodeModify({ row: 2, col: 1, locked: 0 }, 0, 0, { type: 0, row: 2, col: 3 });
-  assert.deepEqual([...modify.subarray(9, 12)], [0, 3, 3]);
+  assert.deepEqual([...modify.subarray(9, 12)], [0, 2, 3]);
 });
 
 test('HE writes encode the UI boolean RT flag as a numeric protocol byte', async () => {
