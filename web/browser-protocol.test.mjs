@@ -70,6 +70,14 @@ test('quick CL preset emits A/D cancel writes', () => {
   assert.deepEqual([...plan.commands[1].subarray(6, 10)], [2, 3, 6, 0]);
   assert.equal(plan.expected[8 + 29 * 68], 6);
   assert.equal(plan.expected[8 + 31 * 68], 6);
+  // A and D end in AD-cancel with the partner in the cancel field and the
+  // snap field pointing at the key itself, whether they were Standard with a
+  // stale snap field or an active Snap pair.
+  assert.deepEqual(keyCell(plan.expected, 29), [6, 3, 1, 3, 3]);
+  assert.deepEqual(keyCell(plan.expected, 31), [6, 3, 3, 3, 1]);
+  const fromSnap = prepareQuickPreset(prepareQuickPreset(programmingFixture(), 0, 'snap').expected, 0, 'cl').expected;
+  assert.deepEqual(keyCell(fromSnap, 29), [6, 3, 1, 3, 3]);
+  assert.deepEqual(keyCell(fromSnap, 31), [6, 3, 3, 3, 1]);
 });
 
 test('Off accepts leftover SNAP fields on DKS WASD keys', () => {
@@ -80,6 +88,64 @@ test('Off accepts leftover SNAP fields on DKS WASD keys', () => {
     stale[8 + index * 68 + 65] = col;
   }
   assert.doesNotThrow(() => prepareQuickPreset(stale, 0, 'off'));
+});
+
+// The partner cell of each WASD key: what Disable pair leaves in the record
+// of a Standard key. Captured on the keyboard on 2026-12-20: the native Off
+// command points snap and cancel of all four keys at the key itself.
+const PARTNER_CELLS = [[16, 3, 2], [29, 3, 3], [30, 2, 2], [31, 3, 1]];
+const withField = (raw, field, cells) => {
+  const copy = Buffer.from(raw);
+  for (const [index, row, col] of cells) {
+    copy[8 + index * 68 + field] = row;
+    copy[8 + index * 68 + field + 1] = col;
+  }
+  return copy;
+};
+const keyCell = (raw, index) => {
+  const offset = 8 + index * 68;
+  return [raw[offset], raw[offset + 64], raw[offset + 65], raw[offset + 66], raw[offset + 67]];
+};
+
+test('Off accepts the Snap partner a disabled pair leaves on Standard WASD keys', () => {
+  const stale = withField(programmingFixture(), 64, PARTNER_CELLS);
+  for (const preset of ['off', 'dks', 'snap', 'cl']) assert.doesNotThrow(() => prepareQuickPreset(stale, 0, preset));
+  const plan = prepareQuickPreset(stale, 0, 'off');
+  assert.equal(plan.changed, true);
+  for (const index of [16, 29, 30, 31]) {
+    const row = Math.floor(index / 14) + 1, col = index % 14;
+    assert.deepEqual(keyCell(plan.expected, index), [0, row, col, row, col]);
+  }
+  // Only the mode and the partner fields of the four keys may change.
+  for (let i = 0; i < stale.length; i++) {
+    if (stale[i] === plan.expected[i]) continue;
+    const index = Math.floor((i - 8) / 68), offset = (i - 8) % 68;
+    assert.ok([16, 29, 30, 31].includes(index) && (offset === 0 || offset >= 64), `byte ${i} changed`);
+  }
+  // A real custom assignment is still refused.
+  assert.throws(() => prepareQuickPreset(withField(stale, 10, [[29, 4, 4]]), 0, 'off'), /Restore custom WASD assignments/);
+});
+
+test('Off resets the cancel field of a disabled AD-cancel pair and SNAP resets it on A and D', () => {
+  const stale = withField(programmingFixture(), 66, PARTNER_CELLS);
+  for (const index of [16, 29, 30, 31]) {
+    const row = Math.floor(index / 14) + 1, col = index % 14;
+    assert.deepEqual(keyCell(prepareQuickPreset(stale, 0, 'off').expected, index), [0, row, col, row, col]);
+  }
+  const snap = prepareQuickPreset(stale, 0, 'snap').expected;
+  assert.deepEqual(keyCell(snap, 29), [5, 3, 3, 3, 1]);
+  assert.deepEqual(keyCell(snap, 31), [5, 3, 1, 3, 3]);
+  // W and S are not in the SNAP packets.
+  assert.deepEqual(keyCell(snap, 16), [0, 2, 2, 3, 2]);
+  assert.deepEqual(keyCell(snap, 30), [0, 3, 2, 2, 2]);
+});
+
+test('restoration puts a stale cancel field back and adds nothing for a clean key', () => {
+  const plan = prepareQuickPreset(withField(programmingFixture(), 66, PARTNER_CELLS), 0, 'off');
+  // Packet: command 1 at byte 2, the key at 6 and 7, the mode in the low
+  // nibble of byte 8, the partner cell at 10 and 11.
+  assert.deepEqual(plan.restore.filter(b => b[2] === 1 && (b[8] & 15) === 6).map(b => [b[6], b[7], b[10], b[11]]), [[1, 2, 3, 2], [2, 1, 3, 3], [2, 2, 2, 2], [2, 3, 3, 1]]);
+  assert.equal(prepareQuickPreset(programmingFixture(), 0, 'off').restore.some(b => (b[8] & 15) === 6), false);
 });
 
 test('quick preset readback verifies each requested assignment', () => {
