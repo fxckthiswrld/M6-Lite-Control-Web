@@ -15,6 +15,7 @@ Browser version of the MMStudio M6 Lite+ (Hall Effect) keyboard control software
   - **Single Light** — custom colour and brightness for individual keys and groups: click keys on the layout, pick a colour, press **Apply**.
 - **Device settings** — performance modes, Highlight, firmware auto calibration, auto light off (1–30 minutes), Saturation R/G/B.
 - Keyboard tester and device memory dump saving.
+- **English and Russian interface** — chosen in Settings, applied at once and remembered by the browser; the system language on the first visit.
 
 ## Requirements
 
